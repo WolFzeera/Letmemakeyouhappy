@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Leticia 💕</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:        #0d0d0d;
+      --card:      #1a1a1a;
+      --border:    #2a2a2a;
+      --wine:      #7b1c2e;
+      --wine-glow: #9b2a40;
+      --wine-deep: #3d0d1a;
+      --text:      #e8e8e8;
+      --muted:     #777;
+      --radius:    18px;
+    }
+
+    html, body { height: 100%; width: 100%; overflow-x: hidden; }
+
+    body {
+      background: var(--bg);
+      font-family: 'Inter', sans-serif;
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100dvh;
+      padding: 24px 16px;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(ellipse 70% 50% at 50% 55%,
+        rgba(123,28,46,0.14) 0%, transparent 70%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ── CARD ── */
+    .card {
+      position: relative;
+      z-index: 1;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 28px;
+      padding: 36px 28px 40px;
+      width: 100%;
+      max-width: 380px;
+      text-align: center;
+      box-shadow:
+        0 0 0 1px rgba(123,28,46,0.08),
+        0 8px 40px rgba(0,0,0,0.7);
+      animation: fadeUp 0.5s ease both;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(22px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ── LION SVG ── */
+    .lion-wrap {
+      display: inline-block;
+      margin-bottom: 22px;
+      cursor: default;
+    }
+
+    .lion-svg {
+      width: 96px;
+      height: 96px;
+      filter: drop-shadow(0 0 16px rgba(123,28,46,0.45))
+              drop-shadow(0 4px 12px rgba(0,0,0,0.5));
+      animation: lionFloat 3.2s ease-in-out infinite;
+    }
+
+    @keyframes lionFloat {
+      0%, 100% { transform: translateY(0)    rotate(-1.5deg); }
+      40%       { transform: translateY(-9px) rotate(1.5deg); }
+      70%       { transform: translateY(-4px) rotate(-0.5deg); }
+    }
+
+    .lion-wrap:hover .lion-svg,
+    .lion-wrap:active .lion-svg {
+      animation: lionWiggle 0.5s ease;
+      filter: drop-shadow(0 0 24px rgba(155,42,64,0.65))
+              drop-shadow(0 4px 12px rgba(0,0,0,0.6));
+    }
+
+    @keyframes lionWiggle {
+      0%, 100% { transform: rotate(0) scale(1); }
+      20%       { transform: rotate(-9deg) scale(1.06); }
+      40%       { transform: rotate(9deg) scale(1.09); }
+      60%       { transform: rotate(-5deg) scale(1.05); }
+      80%       { transform: rotate(5deg) scale(1.02); }
+    }
+
+    /* ── QUESTION ── */
+    .question {
+      font-size: clamp(1.1rem, 5vw, 1.35rem);
+      font-weight: 600;
+      line-height: 1.45;
+      color: var(--text);
+      margin-bottom: 32px;
+    }
+    .question em { font-style: normal; color: var(--wine-glow); }
+
+    /* ── BUTTONS ── */
+    .btn-group { display: flex; flex-direction: column; gap: 14px; }
+
+    .btn {
+      display: block;
+      width: 100%;
+      padding: 16px 20px;
+      border: none;
+      border-radius: var(--radius);
+      font-family: 'Inter', sans-serif;
+      font-size: 0.98rem;
+      font-weight: 600;
+      cursor: pointer;
+      letter-spacing: 0.01em;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+    }
+
+    /* Happy */
+    .btn-happy {
+      background: #252525;
+      color: var(--text);
+      border: 1px solid #333;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.3);
+    }
+    .btn-happy:hover { background: #2e2e2e; transform: translateY(-2px); box-shadow: 0 6px 18px rgba(0,0,0,0.4); }
+    .btn-happy:active { transform: translateY(0); }
+
+    /* Sad — starts in flow, becomes floating via JS */
+    .btn-sad {
+      background: var(--wine-deep);
+      color: #cc8899;
+      border: 1px solid #5a1525;
+      box-shadow: 0 2px 12px rgba(123,28,46,0.2);
+    }
+    .btn-sad.floating {
+      position: fixed;
+      z-index: 50;
+      transition: left 0.28s cubic-bezier(0.34,1.3,0.64,1),
+                  top  0.28s cubic-bezier(0.34,1.3,0.64,1);
+    }
+
+    /* ── OVERLAY (Happy + Sad) ── */
+    .overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(8,0,2,0.93);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      z-index: 200;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+    .overlay.show {
+      display: flex;
+      animation: fadeIn 0.3s ease both;
+    }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+    .popup-box {
+      background: #110005;
+      border: 1px solid var(--wine);
+      border-radius: 28px;
+      padding: 40px 24px 36px;
+      max-width: 340px;
+      width: 100%;
+      text-align: center;
+      box-shadow:
+        0 0 50px rgba(123,28,46,0.5),
+        0 0 0 1px rgba(155,42,64,0.2);
+      animation: popIn 0.4s cubic-bezier(0.34,1.56,0.64,1) both;
+    }
+    @keyframes popIn {
+      from { transform: scale(0.82); opacity: 0; }
+      to   { transform: scale(1);    opacity: 1; }
+    }
+
+    /* Lion inside popup */
+    .popup-lion {
+      width: 64px;
+      height: 64px;
+      margin: 0 auto 16px;
+      display: block;
+      animation: shake 0.55s ease 0.1s both;
+      filter: drop-shadow(0 0 14px rgba(123,28,46,0.5));
+    }
+    @keyframes shake {
+      0%, 100% { transform: rotate(0); }
+      20%       { transform: rotate(-10deg); }
+      40%       { transform: rotate(10deg); }
+      60%       { transform: rotate(-6deg); }
+      80%       { transform: rotate(6deg); }
+    }
+
+    .popup-title {
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: #dd4466;
+      margin-bottom: 10px;
+    }
+    .popup-msg {
+      font-size: 0.9rem;
+      color: var(--muted);
+      line-height: 1.65;
+      margin-bottom: 28px;
+    }
+
+    .btn-whatsapp {
+      display: block;
+      width: 100%;
+      padding: 16px 20px;
+      background: var(--wine);
+      color: #fff;
+      border: none;
+      border-radius: var(--radius);
+      font-family: 'Inter', sans-serif;
+      font-size: 0.98rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      box-shadow: 0 4px 24px rgba(123,28,46,0.55);
+      transition: background 0.2s, transform 0.15s, box-shadow 0.2s;
+    }
+    .btn-whatsapp:hover  { background: var(--wine-glow); transform: translateY(-2px); box-shadow: 0 8px 30px rgba(155,42,64,0.6); }
+    .btn-whatsapp:active { transform: translateY(0); }
+
+    /* ── FOOTER ── */
+    .footer {
+      position: relative;
+      z-index: 1;
+      margin-top: 24px;
+      font-size: 0.72rem;
+      color: #333;
+      letter-spacing: 0.05em;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ── CARD ── -->
+  <div class="card" id="card">
+
+    <!-- Leão fofo (SVG inline) -->
+    <div class="lion-wrap" id="lionWrap">
+      <svg class="lion-svg" id="lionSvg" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+        <!-- Mane outer glow ring -->
+        <circle cx="100" cy="105" r="72" fill="#c47a22" opacity="0.18"/>
+        <!-- Mane petals -->
+        <g fill="#c47a22">
+          <ellipse cx="100" cy="38"  rx="16" ry="22" transform="rotate(0   100 105)"/>
+          <ellipse cx="100" cy="38"  rx="16" ry="22" transform="rotate(45  100 105)"/>
+          <ellipse cx="100" cy="38"  rx="16" ry="22" transform="rotate(90  100 105)"/>
+          <ellipse cx="100" cy="38"  rx="16" ry="22" transform="rotate(135 100 105)"/>
+          <ellipse cx="100" cy="38"  rx="16" ry="22" transform="rotate(180 100 105)"/>
+          <ellipse cx="100" cy="38"  rx="16" ry="22" transform="rotate(225 100 105)"/>
+          <ellipse cx="100" cy="38"  rx="16" ry="22" transform="rotate(270 100 105)"/>
+          <ellipse cx="100" cy="38"  rx="16" ry="22" transform="rotate(315 100 105)"/>
+        </g>
+        <!-- Mane inner darker -->
+        <g fill="#a05a10">
+          <ellipse cx="100" cy="48"  rx="11" ry="16" transform="rotate(0   100 105)"/>
+          <ellipse cx="100" cy="48"  rx="11" ry="16" transform="rotate(60  100 105)"/>
+          <ellipse cx="100" cy="48"  rx="11" ry="16" transform="rotate(120 100 105)"/>
+          <ellipse cx="100" cy="48"  rx="11" ry="16" transform="rotate(180 100 105)"/>
+          <ellipse cx="100" cy="48"  rx="11" ry="16" transform="rotate(240 100 105)"/>
+          <ellipse cx="100" cy="48"  rx="11" ry="16" transform="rotate(300 100 105)"/>
+        </g>
+        <!-- Face base -->
+        <circle cx="100" cy="105" r="52" fill="#e8a040"/>
+        <!-- Forehead lighter -->
+        <ellipse cx="100" cy="88" rx="34" ry="24" fill="#f0b050" opacity="0.6"/>
+        <!-- Ears -->
+        <circle cx="62"  cy="68" r="14" fill="#d08030"/>
+        <circle cx="138" cy="68" r="14" fill="#d08030"/>
+        <circle cx="62"  cy="68" r="8"  fill="#f0a060"/>
+        <circle cx="138" cy="68" r="8"  fill="#f0a060"/>
+        <!-- Eyes whites -->
+        <ellipse cx="83"  cy="100" rx="14" ry="16" fill="white"/>
+        <ellipse cx="117" cy="100" rx="14" ry="16" fill="white"/>
+        <!-- Irises (golden) -->
+        <circle cx="83"  cy="103" r="10" fill="#c47a22"/>
+        <circle cx="117" cy="103" r="10" fill="#c47a22"/>
+        <!-- Pupils -->
+        <circle cx="84"  cy="104" r="6"  fill="#1a0a00"/>
+        <circle cx="118" cy="104" r="6"  fill="#1a0a00"/>
+        <!-- Eye shine -->
+        <circle cx="87"  cy="101" r="2.5" fill="white"/>
+        <circle cx="121" cy="101" r="2.5" fill="white"/>
+        <!-- Nose -->
+        <ellipse cx="100" cy="120" rx="10" ry="7" fill="#c05030"/>
+        <ellipse cx="100" cy="118" rx="7"  ry="4" fill="#e06040" opacity="0.6"/>
+        <!-- Mouth -->
+        <path d="M 90 127 Q 100 135 110 127" stroke="#8b3020" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+        <!-- Whisker dots -->
+        <circle cx="72"  cy="122" r="2.2" fill="#b07020" opacity="0.7"/>
+        <circle cx="72"  cy="128" r="2.2" fill="#b07020" opacity="0.7"/>
+        <circle cx="72"  cy="134" r="2.2" fill="#b07020" opacity="0.7"/>
+        <circle cx="128" cy="122" r="2.2" fill="#b07020" opacity="0.7"/>
+        <circle cx="128" cy="128" r="2.2" fill="#b07020" opacity="0.7"/>
+        <circle cx="128" cy="134" r="2.2" fill="#b07020" opacity="0.7"/>
+        <!-- Blush cheeks -->
+        <ellipse cx="73"  cy="118" rx="12" ry="7" fill="#e07060" opacity="0.28"/>
+        <ellipse cx="127" cy="118" rx="12" ry="7" fill="#e07060" opacity="0.28"/>
+        <!-- Crown little tuft on top -->
+        <ellipse cx="100" cy="57" rx="10" ry="7" fill="#d08a28"/>
+        <ellipse cx="88"  cy="60" rx="7"  ry="5" fill="#d08a28"/>
+        <ellipse cx="112" cy="60" rx="7"  ry="5" fill="#d08a28"/>
+      </svg>
+    </div>
+
+    <p class="question">
+      <em>Leticia</em>, você está<br />feliz ou triste?
+    </p>
+
+    <div class="btn-group">
+      <button class="btn btn-happy" id="btnHappy">Estou Feliz 🌸</button>
+      <button class="btn btn-sad"   id="btnSad">Estou Triste</button>
+    </div>
+  </div>
+
+  <p class="footer">só pra você ♥</p>
+
+  <!-- Inline SVG clone for popups (hidden) -->
+  <svg id="lionSvgClone" style="display:none" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <circle cx="100" cy="105" r="72" fill="#c47a22" opacity="0.18"/>
+    <g fill="#c47a22">
+      <ellipse cx="100" cy="38" rx="16" ry="22" transform="rotate(0   100 105)"/>
+      <ellipse cx="100" cy="38" rx="16" ry="22" transform="rotate(45  100 105)"/>
+      <ellipse cx="100" cy="38" rx="16" ry="22" transform="rotate(90  100 105)"/>
+      <ellipse cx="100" cy="38" rx="16" ry="22" transform="rotate(135 100 105)"/>
+      <ellipse cx="100" cy="38" rx="16" ry="22" transform="rotate(180 100 105)"/>
+      <ellipse cx="100" cy="38" rx="16" ry="22" transform="rotate(225 100 105)"/>
+      <ellipse cx="100" cy="38" rx="16" ry="22" transform="rotate(270 100 105)"/>
+      <ellipse cx="100" cy="38" rx="16" ry="22" transform="rotate(315 100 105)"/>
+    </g>
+    <g fill="#a05a10">
+      <ellipse cx="100" cy="48" rx="11" ry="16" transform="rotate(0   100 105)"/>
+      <ellipse cx="100" cy="48" rx="11" ry="16" transform="rotate(60  100 105)"/>
+      <ellipse cx="100" cy="48" rx="11" ry="16" transform="rotate(120 100 105)"/>
+      <ellipse cx="100" cy="48" rx="11" ry="16" transform="rotate(180 100 105)"/>
+      <ellipse cx="100" cy="48" rx="11" ry="16" transform="rotate(240 100 105)"/>
+      <ellipse cx="100" cy="48" rx="11" ry="16" transform="rotate(300 100 105)"/>
+    </g>
+    <circle cx="100" cy="105" r="52" fill="#e8a040"/>
+    <ellipse cx="100" cy="88" rx="34" ry="24" fill="#f0b050" opacity="0.6"/>
+    <circle cx="62"  cy="68" r="14" fill="#d08030"/>
+    <circle cx="138" cy="68" r="14" fill="#d08030"/>
+    <circle cx="62"  cy="68" r="8"  fill="#f0a060"/>
+    <circle cx="138" cy="68" r="8"  fill="#f0a060"/>
+    <ellipse cx="83"  cy="100" rx="14" ry="16" fill="white"/>
+    <ellipse cx="117" cy="100" rx="14" ry="16" fill="white"/>
+    <circle cx="83"  cy="103" r="10" fill="#c47a22"/>
+    <circle cx="117" cy="103" r="10" fill="#c47a22"/>
+    <circle cx="84"  cy="104" r="6"  fill="#1a0a00"/>
+    <circle cx="118" cy="104" r="6"  fill="#1a0a00"/>
+    <circle cx="87"  cy="101" r="2.5" fill="white"/>
+    <circle cx="121" cy="101" r="2.5" fill="white"/>
+    <ellipse cx="100" cy="120" rx="10" ry="7" fill="#c05030"/>
+    <ellipse cx="100" cy="118" rx="7"  ry="4" fill="#e06040" opacity="0.6"/>
+    <path d="M 90 127 Q 100 135 110 127" stroke="#8b3020" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+    <circle cx="72"  cy="122" r="2.2" fill="#b07020" opacity="0.7"/>
+    <circle cx="72"  cy="128" r="2.2" fill="#b07020" opacity="0.7"/>
+    <circle cx="72"  cy="134" r="2.2" fill="#b07020" opacity="0.7"/>
+    <circle cx="128" cy="122" r="2.2" fill="#b07020" opacity="0.7"/>
+    <circle cx="128" cy="128" r="2.2" fill="#b07020" opacity="0.7"/>
+    <circle cx="128" cy="134" r="2.2" fill="#b07020" opacity="0.7"/>
+    <ellipse cx="73"  cy="118" rx="12" ry="7" fill="#e07060" opacity="0.28"/>
+    <ellipse cx="127" cy="118" rx="12" ry="7" fill="#e07060" opacity="0.28"/>
+    <ellipse cx="100" cy="57" rx="10" ry="7" fill="#d08a28"/>
+    <ellipse cx="88"  cy="60" rx="7"  ry="5" fill="#d08a28"/>
+    <ellipse cx="112" cy="60" rx="7"  ry="5" fill="#d08a28"/>
+  </svg>
+
+  <!-- ── OVERLAY: Estou Feliz ── -->
+  <div class="overlay" id="overlayHappy">
+    <div class="popup-box">
+      <svg class="popup-lion" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="100" cy="105" r="72" fill="#c47a22" opacity="0.18"/>
+        <g fill="#c47a22"><ellipse cx="100" cy="38" rx="16" ry="22" transform="rotate(0 100 105)"/><ellipse cx="100" cy="38" rx="16" ry="22" transform="rotate(45 100 105)"/><ellipse cx="100" cy="38" rx="16" ry="22" transform="rotate(90 100 105)"/><ellipse cx="100" cy="38" rx="16" ry="22" transform="rotate(135 100 105)"/><ellipse cx="100" cy="38" rx="16" ry="22" transform="rotate(180 100 105)"/><ellipse cx="100" cy="38" rx="16" ry="22" transform="rotate(225 100 105)"/><ellipse cx="100" cy="38" rx="16" ry="22" transform="rotate(270 100 105)"/><ellipse cx="100" cy="38" rx="16" ry="22" transform="rotate(315 100 105)"/></g>
+        <g fill="#a05a10"><ellipse cx="100" cy="48" rx="11" ry="16" transform="rotate(0 100 105)"/><ellipse cx="100" cy="48" rx="11" ry="16" transform="rotate(60 100 105)"/><ellipse cx="100" cy="48" rx="11" ry="16" transform="rotate(120 100 105)"/><ellipse cx="100" cy="48" rx="11" ry="16" transform="rotate(180 100 105)"/><ellipse cx="100" cy="48" rx="11" ry="16" transform="rotate(240 100 105)"/><ellipse cx="100" cy="48" rx="11" ry="16" transform="rotate(300 100 105)"/></g>
+        <circle cx="100" cy="105" r="52" fill="#e8a040"/>
+        <ellipse cx="100" cy="88" rx="34" ry="24" fill="#f0b050" opacity="0.6"/>
+        <circle cx="62" cy="68" r="14" fill="#d08030"/><circle cx="138" cy="68" r="14" fill="#d08030"/>
+        <circle cx="62" cy="68" r="8" fill="#f0a060"/><circle cx="138" cy="68" r="8" fill="#f0a060"/>
+        <ellipse cx="83" cy="100" rx="14" ry="16" fill="white"/><ellipse cx="117" cy="100" rx="14" ry="16" fill="white"/>
+        <circle cx="83" cy="103" r="10" fill="#c47a22"/><circle cx="117" cy="103" r="10" fill="#c47a22"/>
+        <circle cx="84" cy="104" r="6" fill="#1a0a00"/><circle cx="118" cy="104" r="6" fill="#1a0a00"/>
+        <circle cx="87" cy="101" r="2.5" fill="white"/><circle cx="121" cy="101" r="2.5" fill="white"/>
+        <ellipse cx="100" cy="120" rx="10" ry="7" fill="#c05030"/>
+        <!-- Happy mouth for this overlay -->
+        <path d="M 86 125 Q 100 140 114 125" stroke="#8b3020" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+        <ellipse cx="73" cy="115" rx="12" ry="7" fill="#e07060" opacity="0.35"/>
+        <ellipse cx="127" cy="115" rx="12" ry="7" fill="#e07060" opacity="0.35"/>
+      </svg>
+      <p class="popup-title" style="color:#dd8844;">Que bom! 🌸</p>
+      <p class="popup-msg">Você merece ser ainda mais feliz!<br />Clica aí pra ter ainda mais alegria ✨</p>
+      <a class="btn-whatsapp" href="https://wa.me/5579981606492?text=Bobo" target="_blank" rel="noopener noreferrer">
+        Clique para ser mais feliz 💕
+      </a>
+    </div>
+  </div>
+
+  <!-- ── OVERLAY: Estou Triste (caso muito raro) ── -->
+  <div class="overlay" id="overlaySad">
+    <div class="popup-box">
+      <svg class="popup-lion" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="100" cy="105" r="72" fill="#c47a22" opacity="0.18"/>
+        <g fill="#c47a22"><ellipse cx="100" cy="38" rx="16" ry="22" transform="rotate(0 100 105)"/><ellipse cx="100" cy="38" rx="16" ry="22" transform="rotate(45 100 105)"/><ellipse cx="100" cy="38" rx="16" ry="22" transform="rotate(90 100 105)"/><ellipse cx="100" cy="38" rx="16" ry="22" transform="rotate(135 100 105)"/><ellipse cx="100" cy="38" rx="16" ry="22" transform="rotate(180 100 105)"/><ellipse cx="100" cy="38" rx="16" ry="22" transform="rotate(225 100 105)"/><ellipse cx="100" cy="38" rx="16" ry="22" transform="rotate(270 100 105)"/><ellipse cx="100" cy="38" rx="16" ry="22" transform="rotate(315 100 105)"/></g>
+        <g fill="#a05a10"><ellipse cx="100" cy="48" rx="11" ry="16" transform="rotate(0 100 105)"/><ellipse cx="100" cy="48" rx="11" ry="16" transform="rotate(60 100 105)"/><ellipse cx="100" cy="48" rx="11" ry="16" transform="rotate(120 100 105)"/><ellipse cx="100" cy="48" rx="11" ry="16" transform="rotate(180 100 105)"/><ellipse cx="100" cy="48" rx="11" ry="16" transform="rotate(240 100 105)"/><ellipse cx="100" cy="48" rx="11" ry="16" transform="rotate(300 100 105)"/></g>
+        <circle cx="100" cy="105" r="52" fill="#e8a040"/>
+        <ellipse cx="100" cy="88" rx="34" ry="24" fill="#f0b050" opacity="0.6"/>
+        <circle cx="62" cy="68" r="14" fill="#d08030"/><circle cx="138" cy="68" r="14" fill="#d08030"/>
+        <circle cx="62" cy="68" r="8" fill="#f0a060"/><circle cx="138" cy="68" r="8" fill="#f0a060"/>
+        <!-- Sad eyes (tilted) -->
+        <ellipse cx="83" cy="100" rx="14" ry="16" fill="white"/><ellipse cx="117" cy="100" rx="14" ry="16" fill="white"/>
+        <circle cx="83" cy="105" r="10" fill="#c47a22"/><circle cx="117" cy="105" r="10" fill="#c47a22"/>
+        <circle cx="83" cy="106" r="6" fill="#1a0a00"/><circle cx="117" cy="106" r="6" fill="#1a0a00"/>
+        <circle cx="85" cy="103" r="2.5" fill="white"/><circle cx="119" cy="103" r="2.5" fill="white"/>
+        <!-- Eyebrows sad -->
+        <path d="M 73 88 Q 83 92 88 89" stroke="#8b5010" stroke-width="3" fill="none" stroke-linecap="round"/>
+        <path d="M 112 89 Q 117 92 127 88" stroke="#8b5010" stroke-width="3" fill="none" stroke-linecap="round"/>
+        <ellipse cx="100" cy="122" rx="10" ry="7" fill="#c05030"/>
+        <!-- Sad mouth -->
+        <path d="M 88 132 Q 100 124 112 132" stroke="#8b3020" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+        <ellipse cx="73" cy="118" rx="12" ry="7" fill="#e07060" opacity="0.28"/>
+        <ellipse cx="127" cy="118" rx="12" ry="7" fill="#e07060" opacity="0.28"/>
+        <!-- Tear drop -->
+        <ellipse cx="75" cy="118" rx="4" ry="6" fill="#6ab4e8" opacity="0.7"/>
+      </svg>
+      <p class="popup-title">Erro: tristeza detectada 💔</p>
+      <p class="popup-msg">Isso não deveria acontecer.<br />Você merece ser feliz!</p>
+      <a class="btn-whatsapp" href="https://wa.me/5579981606492?text=Bobo" target="_blank" rel="noopener noreferrer">
+        Clique aqui para ser feliz 💕
+      </a>
+    </div>
+  </div>
+
+  <script>
+    const btnHappy      = document.getElementById('btnHappy');
+    const btnSad        = document.getElementById('btnSad');
+    const overlayHappy  = document.getElementById('overlayHappy');
+    const overlaySad    = document.getElementById('overlaySad');
+    const lionSvg       = document.getElementById('lionSvg');
+    const MARGIN        = 22;
+    let isFloating      = false;
+    let evadeTimeout    = null;
+
+    /* ─────────────────────────────────────────────
+       LION ANIMATION: wiggle on happy click
+    ───────────────────────────────────────────── */
+    function wiggleLion() {
+      lionSvg.style.animation = 'none';
+      void lionSvg.offsetWidth; // reflow
+      lionSvg.style.animation = 'lionWiggle 0.5s ease';
+      setTimeout(() => {
+        lionSvg.style.animation = 'lionFloat 3.2s ease-in-out infinite';
+      }, 520);
+    }
+
+    /* ─────────────────────────────────────────────
+       HAPPY BUTTON → overlay
+    ───────────────────────────────────────────── */
+    btnHappy.addEventListener('click', () => {
+      wiggleLion();
+      overlayHappy.classList.add('show');
+    });
+
+    /* ─────────────────────────────────────────────
+       SAD BUTTON — evasion logic
+    ───────────────────────────────────────────── */
+    function makeFloating() {
+      if (isFloating) return;
+      isFloating = true;
+
+      const rect = btnSad.getBoundingClientRect();
+      btnSad.classList.add('floating');
+      btnSad.style.width  = rect.width  + 'px';
+      btnSad.style.height = rect.height + 'px';
+      btnSad.style.left   = rect.left   + 'px';
+      btnSad.style.top    = rect.top    + 'px';
+
+      setTimeout(evade, 30); // first jump
+    }
+
+    function evade() {
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      const w  = btnSad.offsetWidth  || 200;
+      const h  = btnSad.offsetHeight || 52;
+      const curL = parseFloat(btnSad.style.left) || vw / 2;
+      const curT = parseFloat(btnSad.style.top)  || vh / 2;
+
+      let x, y, tries = 0;
+      do {
+        x = Math.random() * (vw - w - MARGIN * 2) + MARGIN;
+        y = Math.random() * (vh - h - MARGIN * 2) + MARGIN;
+        tries++;
+      } while (Math.abs(x - curL) < 120 && Math.abs(y - curT) < 120 && tries < 25);
+
+      btnSad.style.left = x + 'px';
+      btnSad.style.top  = y + 'px';
+    }
+
+    // Evasion: desktop hover
+    btnSad.addEventListener('mouseenter', () => {
+      makeFloating();
+      evade();
+    });
+    btnSad.addEventListener('mousemove', () => {
+      if (!isFloating) return;
+      clearTimeout(evadeTimeout);
+      evadeTimeout = setTimeout(evade, 40);
+    });
+
+    // Evasion: mobile touch
+    btnSad.addEventListener('touchstart', (e) => {
+      e.preventDefault();
+      makeFloating();
+      evade();
+    }, { passive: false });
+
+    btnSad.addEventListener('touchmove', (e) => {
+      e.preventDefault();
+      if (isFloating) evade();
+    }, { passive: false });
+
+    // Edge case: somehow clicked → show sad overlay
+    btnSad.addEventListener('click', (e) => {
+      e.preventDefault();
+      evade(); // runs away again
+    });
+
+    /* ─────────────────────────────────────────────
+       CLOSE OVERLAYS on backdrop tap
+    ───────────────────────────────────────────── */
+    [overlayHappy, overlaySad].forEach(ov => {
+      ov.addEventListener('click', (e) => {
+        if (e.target === ov) ov.classList.remove('show');
+      });
+    });
+  </script>
+</body>
+</html>
